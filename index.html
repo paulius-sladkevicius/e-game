@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="app">
@@ -49,6 +49,14 @@
         <button class="level-btn" data-level="1"><span class="lv-name">🌱 Lengvas</span><span class="lv-best" id="best1">🏆 0</span></button>
         <button class="level-btn" data-level="2"><span class="lv-name">🌿 Vidutinis</span><span class="lv-best" id="best2">🏆 0</span></button>
         <button class="level-btn" data-level="3"><span class="lv-name">🌳 Sunkus</span><span class="lv-best" id="best3">🏆 0</span></button>
+      </div>
+      <div class="speed">
+        <div class="speed-lbl">Laikas vienam žodžiui</div>
+        <div class="seg">
+          <button data-speed="1" aria-label="Įprastas laikas">⏱ <span class="sp-t"></span></button>
+          <button data-speed="1.5" aria-label="Lėtas">🐢 <span class="sp-t"></span></button>
+          <button data-speed="2" aria-label="Labai lėtas">🐌 <span class="sp-t"></span></button>
+        </div>
       </div>
       <div class="row">
         <button id="btnRules" class="soft-btn">📖 Taisyklės</button>
@@ -124,7 +132,7 @@
   </div>
 </div>
 
-<script src="words.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="words.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

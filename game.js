@@ -12,6 +12,8 @@
   const FALL_FLOORS = 2;              // kiek aukštų nukrenta suklydus
   const MAX_HEARTS = 3;
   const TIME = { 1: [10, 6], 2: [9, 5], 3: [8, 4.5] }; // [pradžioje, mažiausias] sekundėmis
+  // Laiko daugiklis: mažesniems vaikams, kurie dar lėčiau skaito
+  const SPEEDS = { '1': 'Įprastas', '1.5': 'Lėtas', '2': 'Labai lėtas' };
   const PRAISE = ['Puiku!', 'Šaunu!', 'Teisingai!', 'Super!', 'Valio!', 'Taip!', 'Nuostabu!'];
   const ZONES = [
     { name: 'Pieva', emoji: '🌼', sky: ['#8fd3ff', '#e3f6ff'], top: '#5cbf4a', body: '#9a6534', ground: '#6fcf55' },
@@ -84,6 +86,9 @@
     for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
+  const speed = () => { const v = String(store.get('speed', 1)); return SPEEDS[v] ? v : '1'; };
+  // rekordai saugomi atskirai kiekvienam laiko režimui (įprasto režimo raktas nepakito)
+  const bestKey = (lv) => 'best' + lv + (speed() === '1' ? '' : 'x' + speed());
   const sample = (a, n) => shuffle(a.slice()).slice(0, n);
 
   function buildQueue(level) {
@@ -164,7 +169,7 @@
   function updateHUD() {
     el.hearts.textContent = '❤️'.repeat(Math.max(0, G.hearts)) + '🤍'.repeat(Math.max(0, MAX_HEARTS - G.hearts));
     el.floorNum.textContent = G.floor;
-    el.bestNum.textContent = '🏆 ' + Math.max(store.get('best' + G.level, 0), G.maxFloor);
+    el.bestNum.textContent = '🏆 ' + Math.max(store.get(bestKey(G.level), 0), G.maxFloor);
   }
   function updateTimer() {
     const k = Math.max(0, G.timeLeft / G.timeMax);
@@ -219,7 +224,8 @@
     const q = nextFromQueue();
     G.q = q; G.lastQ = q;
     const [t0, tMin] = TIME[G.level];
-    G.timeMax = Math.max(tMin, t0 - G.floor * 0.1);
+    const k = Number(speed());
+    G.timeMax = Math.max(tMin, t0 - G.floor * 0.1) * k;
     G.timeLeft = G.timeMax;
     G.lastTick = 0;
     G.mood = 'happy';
@@ -377,7 +383,7 @@
 
   function gameOver() {
     G.state = 'over';
-    const key = 'best' + G.level;
+    const key = bestKey(G.level);
     const prev = store.get(key, 0);
     const isRecord = G.maxFloor > prev;
     if (isRecord) store.set(key, G.maxFloor);
@@ -878,8 +884,19 @@
     Sound.on = !Sound.on; store.set('sound', Sound.on); paintSound(); Sound.init(); Sound.good();
   });
 
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    store.set('speed', Number(b.dataset.speed));
+    refreshBests();
+  }));
+
   function refreshBests() {
-    for (const lv of [1, 2, 3]) $('#best' + lv).textContent = '🏆 ' + store.get('best' + lv, 0);
+    for (const lv of [1, 2, 3]) $('#best' + lv).textContent = '🏆 ' + store.get(bestKey(lv), 0);
+    const sp = speed();
+    document.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.speed === sp));
+    // mygtukuose rodomas laikas lengvame lygyje (kituose lygiuose – šiek tiek mažiau)
+    document.querySelectorAll('.seg button').forEach((b) => {
+      b.querySelector('.sp-t').textContent = String(TIME[1][0] * Number(b.dataset.speed)).replace('.', ',') + ' s';
+    });
   }
 
   // Taisyklių sąrašas

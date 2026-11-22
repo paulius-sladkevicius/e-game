@@ -45,6 +45,10 @@
 | 🌿 Vidutinis | + mažybinės priesagos (-elis/-ėlis), -ėti veiksmažodžiai, „kur?“ ir „su kuo?“, e→ė kaita | 9 s | 5 s |
 | 🌳 Sunkus | + linksnių galūnės (katės / kates / katei / sese!), -esnis, sudėtingi žodžiai | 8 s | 4,5 s |
 
+Pradžios ekrane galima pasirinkti **laiko režimą** mažesniems ar lėčiau skaitantiems vaikams:
+**Įprastas** (×1), **🐢 Lėtas** (×1,5 – lengvame lygyje 15 s) ir **🐌 Labai lėtas** (×2 – 20 s).
+Rekordai saugomi atskirai kiekvienam laiko režimui.
+
 Kuo aukščiau užlipi, tuo laikas truputį trumpėja (−0,1 s kas aukštą iki minimumo).
 
 ## Žaidimo pabaiga
