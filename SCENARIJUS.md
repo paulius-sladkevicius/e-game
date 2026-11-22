@@ -14,9 +14,13 @@
 2. **Klausimo kortelė**: trumpas sakinys, kuriame **paryškintas žodis**, o vietoj raidės, kurią
    reikia įrašyti, mirksi tuščias langelis. Pvz.: *Mūsų* **kat▢** *miega ant palangės.*
 3. **Laiko juosta** po kortele: tirpsta kas sekundę, paskutinės 3 sekundės raudonos ir tiksi.
-4. **Žaidimo laukas**: ežiukas stovi ant platformos, virš jo dvi platformos — kairėje **e**, dešinėje **ė**.
-5. **Apačioje** du dideli mygtukai **e** ir **ė** (galima spausti ir pačias platformas, o kompiuteryje —
-   klavišus ← / → arba E / Q).
+4. **Žaidimo laukas**: ežiukas stovi apačioje ant platformos, virš jo dvi didelės platformos — kairėje **e**,
+   dešinėje **ė**. Atskirų mygtukų nėra: **bakstelėjama pati platforma**.
+5. **Valdymas**: visa ekrano dalis po kortele padalinta per pusę — kairė pusė reiškia **e**, dešinė **ė**,
+   todėl nereikia taikytis tiksliai. Kol laukiama atsakymo, platformos lengvai siūbuoja (rodo, kad jas galima
+   spausti), paspausta platforma sušvyti. Pirmuosius kartus rodomas užrašas „👆 Bakstelk platformą“.
+   300 ms po naujo klausimo bakstelėjimai ignoruojami (kad atsitiktinis dvigubas bakstelėjimas neatsakytų).
+   Kompiuteryje — klavišai ← / → arba E / Q.
 
 ## Vienas ėjimas
 1. Atsiranda sakinys su paryškintu žodžiu ir laikas pradeda bėgti.

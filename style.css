@@ -122,28 +122,6 @@ canvas#world { position: absolute; inset: 0; width: 100%; height: 100%; display:
 }
 #timerFill.low { background: linear-gradient(90deg, #ff5a5f, #ff9a5a); }
 
-/* ---------- Mygtukai e / ė ---------- */
-#controls {
-  position: absolute; left: 12px; right: 12px;
-  bottom: calc(env(safe-area-inset-bottom) + 14px);
-  display: flex; gap: 14px;
-  z-index: 2;
-}
-.letter-btn {
-  flex: 1;
-  height: clamp(74px, 12vh, 96px);
-  border: none; border-radius: 24px;
-  color: #fff;
-  font-size: clamp(48px, 9vh, 64px);
-  font-weight: 900; line-height: 1;
-  padding-bottom: 8px;
-  transition: transform .05s, box-shadow .05s, opacity .2s;
-}
-.letter-btn.e { background: var(--e); box-shadow: 0 8px 0 var(--e-dark); }
-.letter-btn.ee { background: var(--ee); box-shadow: 0 8px 0 var(--ee-dark); }
-.letter-btn:active, .letter-btn.pressed { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
-#controls.off .letter-btn { opacity: .55; }
-
 /* ---------- Užrašas ---------- */
 #banner {
   position: absolute; left: 0; right: 0; top: 40%;

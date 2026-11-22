@@ -103,7 +103,7 @@
   const el = {
     hud: $('#hud'), hearts: $('#hearts'), floorNum: $('#floorNum'), bestNum: $('#bestNum'),
     card: $('#card'), sentence: $('#sentence'), cardMsg: $('#cardMsg'), timerFill: $('#timerFill'),
-    controls: $('#controls'), btnE: $('#btnE'), btnEE: $('#btnEE'), banner: $('#banner'),
+    banner: $('#banner'),
     sStart: $('#screenStart'), sHow: $('#screenHow'), sRules: $('#screenRules'),
     sFeedback: $('#screenFeedback'), sPause: $('#screenPause'), sEnd: $('#screenEnd'),
   };
@@ -114,7 +114,7 @@
     if (screen) screen.classList.remove('hidden');
   }
   function setPlayUI(on) {
-    for (const e of [el.hud, el.card, el.controls]) e.classList.toggle('hidden', !on);
+    for (const e of [el.hud, el.card]) e.classList.toggle('hidden', !on);
     layout();
   }
 
@@ -126,10 +126,15 @@
     queue: [], q: null, timeLeft: 0, timeMax: 1, lastTick: 0, wait: 0, pausedFrom: null,
     px: 0.5, pf: 0, camF: 0, face: 1, mood: 'happy', squash: 0,
     plats: [], options: [], debris: [], particles: [], anim: null, lastQ: null,
+    ripples: [], press: null, askAt: 0, cardBottom: 0, hintLeft: store.get('hintLeft', 4),
   };
 
   // Geometrija
   let W = 0, H = 0, DPR = 1, baseY = 0, gap = 130, gapTarget = 130, S = 1, PW = 140;
+
+  const sabProbe = document.createElement('div');
+  sabProbe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';
+  document.body.appendChild(sabProbe);
 
   function layout() {
     DPR = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -137,14 +142,16 @@
     W = r.width; H = r.height;
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
-    let cardBottom = H * 0.36, ctrlTop = H - 130;
+    let cardBottom = H * 0.36;
     if (!el.card.classList.contains('hidden')) cardBottom = el.card.getBoundingClientRect().bottom - r.top;
-    if (!el.controls.classList.contains('hidden')) ctrlTop = el.controls.getBoundingClientRect().top - r.top;
-    baseY = ctrlTop - 28;
+    G.cardBottom = cardBottom;
+    // ežiukas stovi arčiau apačios – platformos su raidėmis lieka nykščio zonoje
+    const safeBottom = sabProbe.getBoundingClientRect().height || 0;
+    baseY = H - safeBottom - Math.max(60, H * 0.09);
     el.banner.style.top = Math.round(cardBottom + 14) + 'px';
-    gapTarget = Math.max(80, Math.min(170, (baseY - cardBottom - 60) / 1.05));
+    gapTarget = Math.max(100, Math.min(190, baseY - cardBottom - 110));
     if (!gap || G.state === 'menu') gap = gapTarget;
-    PW = Math.min(W * 0.36, 170);
+    PW = Math.min(W * 0.42, 210);
   }
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', () => setTimeout(layout, 200));
@@ -221,7 +228,7 @@
     el.cardMsg.textContent = '';
     el.cardMsg.className = '';
     el.card.classList.remove('pop'); void el.card.offsetWidth; el.card.classList.add('pop');
-    el.controls.classList.remove('off');
+    G.askAt = performance.now();
     updateTimer();
     layout();
     G.state = 'ask';
@@ -234,7 +241,8 @@
     const ok = LETTERS[idx] === q.ans;
     G.state = 'anim';
     G.answered++;
-    el.controls.classList.add('off');
+    G.press = { idx, t: 0 };
+    if (G.hintLeft > 0) { G.hintLeft--; store.set('hintLeft', G.hintLeft); }
     renderSentence(q, LETTERS[idx], ok ? 'good' : 'bad');
     G.face = LX[idx] >= G.px ? 1 : -1;
     Sound.jump();
@@ -292,7 +300,6 @@
   function timeout() {
     G.state = 'anim';
     G.answered++;
-    el.controls.classList.add('off');
     Sound.bad();
     el.cardMsg.textContent = '⏰ Laikas!';
     el.cardMsg.className = 'bad';
@@ -489,6 +496,10 @@
       p.t += dt; p.vy += 500 * dt; p.x += p.vx * dt; p.wy += p.vy * dt;
     }
     G.particles = G.particles.filter((p) => p.t < p.life);
+
+    if (G.press) { G.press.t += dt; if (G.press.t > 0.35) G.press = null; }
+    for (const r of G.ripples) r.t += dt;
+    G.ripples = G.ripples.filter((r) => r.t < 0.45);
   }
 
   // ---------- Piešimas ----------
@@ -603,7 +614,7 @@
 
   function drawPlatform(cx, y, letter, f, alpha = 1, rot = 0, half = 0) {
     const z = zoneColorsFor(f);
-    const ph = (letter ? 44 : 22) * S;
+    const ph = (letter ? 58 : 22) * S;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(cx, y);
@@ -627,13 +638,13 @@
     roundRect(-PW / 2 - 4 * S, -5 * S, PW + 8 * S, 13 * S, 7 * S); ctx.fill();
     if (letter) {
       const isE = letter === 'e';
-      const r = 17 * S;
+      const r = 24 * S;
       ellipse(0, ph / 2 + 4 * S, r, r, isE ? '#3b82f6' : '#f97316');
       ctx.fillStyle = '#fff';
-      ctx.font = `900 ${30 * S}px Nunito, system-ui, sans-serif`;
+      ctx.font = `900 ${42 * S}px Nunito, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(letter, 0, ph / 2 + 1 * S);
+      ctx.fillText(letter, 0, ph / 2 + 1.5 * S);
     }
     ctx.restore();
   }
@@ -715,9 +726,34 @@
       drawPlatform(p.x * W + shake, y, p.letter, f);
     }
     // pasirinkimų platformos
-    for (const o of G.options) {
-      const y = yOf(o.floor) + (1 - o.alpha) * 20;
+    const asking = G.state === 'ask';
+    G.options.forEach((o, i) => {
+      // kol laukiama atsakymo, platformos lengvai siūbuoja – rodo, kad jas galima spausti
+      const bob = asking ? Math.sin(time * 3 + i * Math.PI) * 3 * S : 0;
+      const y = yOf(o.floor) + (1 - o.alpha) * 20 + bob;
       drawPlatform(o.x * W, y, o.letter, o.floor, o.alpha);
+      const pressed = G.press && LETTERS[G.press.idx] === o.letter;
+      if (pressed) {
+        const k = G.press.t / 0.35;
+        ctx.save();
+        ctx.globalAlpha = (1 - k) * o.alpha;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 6 * S;
+        roundRect(o.x * W - PW / 2 - 10 * S, y - 14 * S, PW + 20 * S, 58 * S + 28 * S, 18 * S);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+    if (asking && G.hintLeft > 0 && G.options.length) {
+      const hy = yOf(G.floor + 1) - 46 * S;
+      ctx.save();
+      ctx.globalAlpha = 0.75 + 0.25 * Math.sin(time * 5);
+      ctx.fillStyle = '#2b2340';
+      ctx.font = `800 ${18 * S}px Nunito, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('👆 Bakstelk platformą', W / 2, hy);
+      ctx.restore();
     }
     // nuolaužos
     const off = baseY + G.camF * gap;
@@ -740,6 +776,14 @@
       } else {
         ctx.fillRect(p.x - p.size / 2, y - p.size / 2, p.size, p.size);
       }
+    }
+    ctx.globalAlpha = 1;
+    for (const r of G.ripples) {
+      const k = r.t / 0.45;
+      ctx.globalAlpha = 1 - k;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 12 + k * 40, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
@@ -785,22 +829,27 @@
   }
 
   // ---------- Valdymas ----------
-  function press(idx, btn) {
-    if (btn) { btn.classList.add('pressed'); setTimeout(() => btn.classList.remove('pressed'), 120); }
+  function press(idx) {
+    // trumpa apsauga, kad ankstesnio bakstelėjimo „aidas“ neatsakytų į naują klausimą
+    if (G.state !== 'ask' || performance.now() - G.askAt < 300) return;
     answer(idx);
   }
-  el.btnE.addEventListener('pointerdown', (e) => { e.preventDefault(); press(0, el.btnE); });
-  el.btnEE.addEventListener('pointerdown', (e) => { e.preventDefault(); press(1, el.btnEE); });
+  // Visa ekrano dalis po kortele padalinta per pusę: kairė – e, dešinė – ė.
+  // Taip vaikui nereikia taikytis tiksliai į platformą.
   canvas.addEventListener('pointerdown', (e) => {
-    if (G.state !== 'ask') return;
+    if (!e.isPrimary) return;
+    e.preventDefault();
     const r = canvas.getBoundingClientRect();
-    press(e.clientX - r.left < r.width / 2 ? 0 : 1, null);
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    if (G.state !== 'ask' || y < G.cardBottom) return;
+    G.ripples.push({ x, y, t: 0 });
+    press(x < r.width / 2 ? 0 : 1);
   });
   window.addEventListener('keydown', (e) => {
     const k = e.key;
     if (G.state === 'ask') {
-      if (k === 'ArrowLeft' || k === 'e' || k === 'E') press(0, el.btnE);
-      else if (k === 'ArrowRight' || k === 'ė' || k === 'Ė' || k === '4' || k === 'q' || k === 'Q') press(1, el.btnEE);
+      if (k === 'ArrowLeft' || k === 'e' || k === 'E') press(0);
+      else if (k === 'ArrowRight' || k === 'ė' || k === 'Ė' || k === '4' || k === 'q' || k === 'Q') press(1);
       else if (k === 'Escape' || k === 'p') pause();
     } else if (G.state === 'feedback' && (k === 'Enter' || k === ' ')) {
       e.preventDefault(); nextAfterFeedback();
