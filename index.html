@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8fd3ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="e ar ė?">
+<title>Ežiuko šuoliai: e ar ė?</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="world"></canvas>
+
+  <!-- Viršutinė juosta -->
+  <div id="hud" class="hidden">
+    <div id="hearts">❤️❤️❤️</div>
+    <div id="height"><span class="lbl">aukštas</span> <span id="floorNum">0</span></div>
+    <div class="hud-right">
+      <span id="bestNum" title="Rekordas">🏆 0</span>
+      <button id="btnPause" class="icon-btn" aria-label="Pauzė">⏸</button>
+    </div>
+  </div>
+
+  <!-- Klausimo kortelė -->
+  <div id="card" class="hidden">
+    <div id="sentence"></div>
+    <div id="cardMsg"></div>
+    <div id="timer"><div id="timerFill"></div></div>
+  </div>
+
+  <!-- Valdymo mygtukai -->
+  <div id="controls" class="hidden">
+    <button id="btnE" class="letter-btn e" aria-label="e">e</button>
+    <button id="btnEE" class="letter-btn ee" aria-label="ė">ė</button>
+  </div>
+
+  <div id="banner"></div>
+
+  <!-- Pradžios ekranas -->
+  <div id="screenStart" class="screen">
+    <div class="panel start">
+      <h1>Ežiuko<br>šuoliai</h1>
+      <div class="subtitle"><span class="pill e">e</span> ar <span class="pill ee">ė</span>?</div>
+      <p class="intro">Padėk ežiukui užšokti kuo aukščiau! Pasirink teisingą raidę, kol nesibaigė laikas.</p>
+      <div class="levels">
+        <button class="level-btn" data-level="1"><span class="lv-name">🌱 Lengvas</span><span class="lv-best" id="best1">🏆 0</span></button>
+        <button class="level-btn" data-level="2"><span class="lv-name">🌿 Vidutinis</span><span class="lv-best" id="best2">🏆 0</span></button>
+        <button class="level-btn" data-level="3"><span class="lv-name">🌳 Sunkus</span><span class="lv-best" id="best3">🏆 0</span></button>
+      </div>
+      <div class="row">
+        <button id="btnRules" class="soft-btn">📖 Taisyklės</button>
+        <button id="btnHow" class="soft-btn">❓ Kaip žaisti</button>
+        <button id="btnSound" class="soft-btn icon">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kaip žaisti -->
+  <div id="screenHow" class="screen hidden">
+    <div class="panel">
+      <h2>Kaip žaisti?</h2>
+      <ol class="how">
+        <li>Perskaityk sakinį. <b class="word-demo">Paryškintame</b> žodyje trūksta raidės.</li>
+        <li>Spausk <span class="pill e">e</span> arba <span class="pill ee">ė</span> – ežiukas užšoks ant tos platformos.</li>
+        <li>Teisingai – kyli aukštyn! ⬆️</li>
+        <li>Suklydai arba baigėsi laikas – ežiukas <b>nukrenta</b> ir praranda širdelę. 💔</li>
+        <li>10 teisingų iš eilės – širdelė sugrįžta! ❤️</li>
+        <li>Suklystą žodį pamatysi dar kartą – įsimink jį.</li>
+      </ol>
+      <button class="big-btn close-btn">Supratau!</button>
+    </div>
+  </div>
+
+  <!-- Taisyklės -->
+  <div id="screenRules" class="screen hidden">
+    <div class="panel">
+      <h2>📖 Taisyklės</h2>
+      <div id="rulesList"></div>
+      <button class="big-btn close-btn">Grįžti</button>
+    </div>
+  </div>
+
+  <!-- Klaidos paaiškinimas -->
+  <div id="screenFeedback" class="screen bottom hidden">
+    <div class="panel feedback">
+      <div id="fbTitle" class="fb-title"></div>
+      <div id="fbWord" class="fb-word"></div>
+      <div id="fbChoice" class="fb-choice"></div>
+      <div id="fbSentence" class="fb-sentence"></div>
+      <div id="fbTip" class="tip"></div>
+      <button id="btnNext" class="big-btn">Toliau ▶</button>
+    </div>
+  </div>
+
+  <!-- Pauzė -->
+  <div id="screenPause" class="screen hidden">
+    <div class="panel center">
+      <h2>⏸ Pauzė</h2>
+      <button id="btnResume" class="big-btn">▶ Tęsti</button>
+      <button id="btnQuit" class="soft-btn wide">Į pradžią</button>
+    </div>
+  </div>
+
+  <!-- Pabaiga -->
+  <div id="screenEnd" class="screen hidden">
+    <div class="panel">
+      <h2 id="endTitle">Žaidimas baigtas</h2>
+      <div id="endRecord" class="record hidden">🎉 Naujas rekordas! 🎉</div>
+      <div class="stats">
+        <div><span id="stFloor">0</span><small>aukščiausias aukštas</small></div>
+        <div><span id="stCorrect">0</span><small>teisingi</small></div>
+        <div><span id="stAcc">0%</span><small>tikslumas</small></div>
+      </div>
+      <div id="mistakesWrap">
+        <h3>📒 Klaidų sąsiuvinis</h3>
+        <div id="mistakesList"></div>
+      </div>
+      <button id="btnAgain" class="big-btn">🔄 Žaisti dar kartą</button>
+      <button id="btnHome" class="soft-btn wide">Į pradžią</button>
+    </div>
+  </div>
+</div>
+
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
