@@ -49,7 +49,7 @@ canvas#world { position: absolute; inset: 0; width: 100%; height: 100%; display:
   font-weight: 900; font-size: 19px;
   z-index: 3;
 }
-#hearts { font-size: 20px; letter-spacing: 1px; min-width: 92px; }
+#hearts { font-size: 16px; letter-spacing: 0; white-space: nowrap; }
 #hearts.hurt { animation: shake .4s; }
 #height {
   background: rgba(255,255,255,.85); border-radius: 999px; padding: 3px 14px;
@@ -125,7 +125,7 @@ canvas#world { position: absolute; inset: 0; width: 100%; height: 100%; display:
 /* ---------- Užrašas ---------- */
 #banner {
   position: absolute; left: 0; right: 0; top: 40%;
-  text-align: center; font-weight: 900; font-size: 36px; color: #fff;
+  text-align: center; font-weight: 900; font-size: clamp(24px, 8.5vw, 38px); color: #fff; padding: 0 10px; line-height: 1.15;
   text-shadow: 0 3px 0 rgba(0,0,0,.3), 0 0 18px rgba(0,0,0,.25);
   pointer-events: none; opacity: 0; z-index: 4;
 }
@@ -183,8 +183,11 @@ h3 { margin: 18px 0 8px; font-size: 19px; }
 .seg { display: flex; background: #efe8ff; border-radius: 14px; padding: 4px; gap: 4px; }
 .seg button {
   flex: 1; border: none; border-radius: 10px; padding: 9px 4px;
-  font-size: 17px; font-weight: 900; background: transparent; white-space: nowrap;
+  font-weight: 900; background: transparent; white-space: nowrap;
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px;
 }
+.seg .sp-i { font-size: 19px; line-height: 1.1; }
+.seg .sp-t { font-size: 14px; }
 .seg button.on { background: #7c5cff; color: #fff; box-shadow: 0 3px 0 #5536d6; }
 .speed-info { font-size: 13px; font-weight: 800; opacity: .7; margin-top: 5px; }
 .row { display: flex; gap: 8px; margin-top: 16px; }
@@ -233,6 +236,8 @@ h3 { margin: 18px 0 8px; font-size: 19px; }
 }
 .stats span { display: block; font-size: 28px; font-weight: 900; }
 .stats small { display: block; font-size: 12px; font-weight: 800; opacity: .7; line-height: 1.2; }
+.end-costumes { text-align: center; font-size: 26px; font-weight: 900; margin-top: 12px; }
+.end-costumes small { display: block; font-size: 13px; font-weight: 800; opacity: .7; }
 .mistake { background: #fff; border: 2px solid #f0e6d6; border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; }
 .mistake .mw { font-size: 22px; font-weight: 900; color: var(--word-ink); }
 .mistake .mw .hl { color: var(--good); text-decoration: underline; text-decoration-thickness: 3px; }
@@ -250,6 +255,10 @@ h3 { margin: 18px 0 8px; font-size: 19px; }
   25% { transform: scale(1); }
   80% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-30px); }
+}
+
+@media (max-width: 370px) {
+  #height .lbl { display: none; }
 }
 
 @media (max-height: 640px) {

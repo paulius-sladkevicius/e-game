@@ -10,7 +10,7 @@
   **Pieva → Debesys → Saulėlydis → Naktis → Kosmosas** (kas 10 aukštų nauja zona).
 
 ## Ekranas (stačias telefonas)
-1. **Viršuje**: širdelės (3), aukštis, rekordas, pauzės mygtukas.
+1. **Viršuje**: širdelės (5), aukštis, rekordas, pauzės mygtukas.
 2. **Klausimo kortelė**: trumpas sakinys, kuriame **paryškintas žodis**, o vietoj raidės, kurią
    reikia įrašyti, mirksi tuščias langelis. Pvz.: *Mūsų* **kat▢** *miega ant palangės.*
 3. **Laiko juosta** po kortele: tirpsta kas sekundę, paskutinės 3 sekundės raudonos ir tiksi.
@@ -34,9 +34,17 @@
 7. Žodis, kurį suklydai, **grįžta po kelių klausimų** dar kartą (pasikartojimas padeda įsiminti).
 
 ## Motyvacija
-- **Serija**: 5 teisingi iš eilės — „Puiku!“, 10 iš eilės — **grąžinama širdelė** (iki 3).
+- **Serija**: 5 teisingi iš eilės — „Puiku!“, 10 iš eilės — **grąžinama širdelė** (iki 5).
 - Rekordas (aukščiausias aukštas) saugomas kiekvienam lygiui atskirai telefone.
 - Žodžiai, kuriuose dažnai klysti, įsimenami ir kitą kartą pasirodo dažniau.
+
+## Kostiumai
+Kas **10 teisingų žodžių** ežiukas pasikeičia: blyksteli žvaigždutės, skamba fanfaros ir jis apsirengia naują
+kostiumą (lieka iki žaidimo pabaigos, net jei nukrenta):
+🦸 Superherojus (raudonas apsiaustas, kaukė, „E“ ženklas) → 🥋 Aukso kovotojas (auksiniai spygliai, švytėjimas,
+oranžinis kimono) → ❄️ Ledo princesė (karūnėlė, ledinis apsiaustas) → 🏴‍☠️ Piratas → 🧙 Burtininkas → 🥷 Nindzė →
+🚀 Astronautas → 🦇 Nakties herojus → ir vėl iš pradžių. Kostiumai – bendri, „įkvėpti“ komiksų, anime ir pasakų
+herojų, bet ne konkrečių prekės ženklu saugomų personažų kopijos. Pabaigos ekrane rodoma, kiek kostiumų surinkta.
 
 ## Lygiai ir laikas
 | Lygis | Žodžiai | Laikas pradžioje | Mažiausias laikas |
@@ -46,7 +54,8 @@
 | 🌳 Sunkus | + linksnių galūnės (katės / kates / katei / sese!), -esnis, sudėtingi žodžiai | 8 s | 4,5 s |
 
 Pradžios ekrane galima pasirinkti **laiko režimą** mažesniems ar lėčiau skaitantiems vaikams:
-**Įprastas** (×1), **🐢 Lėtas** (×1,5 – lengvame lygyje 15 s) ir **🐌 Labai lėtas** (×2 – 20 s).
+**Įprastas** (×1), **🐢 Lėtas** (×1,5 – lengvame lygyje 15 s), **🐌 Labai lėtas** (×2 – 20 s) ir
+**♾️ Be laiko** (laiko juosta paslėpta, kristi galima tik suklydus).
 Rekordai saugomi atskirai kiekvienam laiko režimui.
 
 Kuo aukščiau užlipi, tuo laikas truputį trumpėja (−0,1 s kas aukštą iki minimumo).

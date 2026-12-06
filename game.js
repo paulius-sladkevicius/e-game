@@ -10,10 +10,22 @@
   const LETTERS = ['e', 'ė'];
   const LX = [0.27, 0.73];           // e – kairėje, ė – dešinėje
   const FALL_FLOORS = 2;              // kiek aukštų nukrenta suklydus
-  const MAX_HEARTS = 3;
+  const MAX_HEARTS = 5;
   const TIME = { 1: [10, 6], 2: [9, 5], 3: [8, 4.5] }; // [pradžioje, mažiausias] sekundėmis
   // Laiko daugiklis: mažesniems vaikams, kurie dar lėčiau skaito
-  const SPEEDS = { '1': 'Įprastas', '1.5': 'Lėtas', '2': 'Labai lėtas' };
+  const SPEEDS = { '1': 'Įprastas', '1.5': 'Lėtas', '2': 'Labai lėtas', '0': 'Be laiko' };
+  // Kas 10 teisingų žodžių ežiukas apsirengia naują kostiumą
+  const COSTUME_EVERY = 10;
+  const COSTUMES = [
+    { id: 'hero', name: 'Superherojus', emoji: '🦸' },
+    { id: 'fighter', name: 'Aukso kovotojas', emoji: '🥋', spikes: '#ffc61a' },
+    { id: 'ice', name: 'Ledo princesė', emoji: '❄️' },
+    { id: 'pirate', name: 'Piratas', emoji: '🏴‍☠️' },
+    { id: 'wizard', name: 'Burtininkas', emoji: '🧙' },
+    { id: 'ninja', name: 'Nindzė', emoji: '🥷', spikes: '#2a2833' },
+    { id: 'astro', name: 'Astronautas', emoji: '🚀' },
+    { id: 'bat', name: 'Nakties herojus', emoji: '🦇', spikes: '#3a3346' },
+  ];
   const PRAISE = ['Puiku!', 'Šaunu!', 'Teisingai!', 'Super!', 'Valio!', 'Taip!', 'Nuostabu!'];
   const ZONES = [
     { name: 'Pieva', emoji: '🌼', sky: ['#8fd3ff', '#e3f6ff'], top: '#5cbf4a', body: '#9a6534', ground: '#6fcf55' },
@@ -62,6 +74,7 @@
     land() { this.tone(120, 0.12, 'triangle', 0.18, 60); },
     tick() { this.tone(1250, 0.05, 'square', 0.04); },
     heart() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.13, null, i * 0.08)); },
+    costume() { [523, 659, 784, 1046, 1319].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.13, null, i * 0.07)); this.tone(1568, 0.4, 'sine', 0.1, null, 0.38); },
     streak() { [784, 988, 1175].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.12, null, i * 0.07)); },
   };
 
@@ -107,7 +120,7 @@
   // ---------- DOM ----------
   const el = {
     hud: $('#hud'), hearts: $('#hearts'), floorNum: $('#floorNum'), bestNum: $('#bestNum'),
-    card: $('#card'), sentence: $('#sentence'), cardMsg: $('#cardMsg'), timerFill: $('#timerFill'),
+    card: $('#card'), timer: $('#timer'), sentence: $('#sentence'), cardMsg: $('#cardMsg'), timerFill: $('#timerFill'),
     banner: $('#banner'),
     sStart: $('#screenStart'), sHow: $('#screenHow'), sRules: $('#screenRules'),
     sFeedback: $('#screenFeedback'), sPause: $('#screenPause'), sEnd: $('#screenEnd'),
@@ -131,6 +144,7 @@
     queue: [], q: null, timeLeft: 0, timeMax: 1, lastTick: 0, wait: 0, pausedFrom: null,
     px: 0.5, pf: 0, camF: 0, face: 1, mood: 'happy', squash: 0,
     plats: [], options: [], debris: [], particles: [], anim: null, lastQ: null,
+    costume: -1, costumesWon: [], noTimer: false,
     ripples: [], press: null, askAt: 0, cardBottom: 0, hintLeft: store.get('hintLeft', 4),
   };
 
@@ -201,6 +215,9 @@
     G.level = level;
     G.floor = 0; G.maxFloor = 0; G.hearts = MAX_HEARTS; G.streak = 0;
     G.correct = 0; G.answered = 0; G.mistakes = [];
+    G.costume = -1; G.costumesWon = [];
+    G.noTimer = speed() === '0';
+    el.timer.classList.toggle('hidden', G.noTimer);
     G.queue = buildQueue(level);
     G.px = 0.5; G.pf = 0; G.camF = 0; G.face = 1; G.mood = 'happy';
     G.plats = [{ x: 0.5, letter: null }];
@@ -224,7 +241,7 @@
     const q = nextFromQueue();
     G.q = q; G.lastQ = q;
     const [t0, tMin] = TIME[G.level];
-    const k = Number(speed());
+    const k = G.noTimer ? 1 : Number(speed());
     G.timeMax = Math.max(tMin, t0 - G.floor * 0.1) * k;
     G.timeLeft = G.timeMax;
     G.lastTick = 0;
@@ -284,6 +301,17 @@
     if (G.floor > prevMax && G.floor % 10 === 0) {
       const z = ZONES[zoneIndex(G.floor)];
       banner(z.emoji + ' ' + z.name + '!');
+    }
+    if (G.correct % COSTUME_EVERY === 0) {
+      G.costume = (G.correct / COSTUME_EVERY - 1) % COSTUMES.length;
+      const c = COSTUMES[G.costume];
+      if (!G.costumesWon.includes(G.costume)) G.costumesWon.push(G.costume);
+      const all = store.get('costumes', []);
+      if (!all.includes(c.id)) { all.push(c.id); store.set('costumes', all); }
+      banner(`${c.emoji} ${c.name}!`);
+      msg = '✨ Naujas kostiumas!';
+      Sound.costume();
+      burst(G.px * W, -G.floor * gap - 24 * S, ['#ffd84d', '#ff8fab', '#7dd3fc', '#c4b5fd', '#fff'], 36, 'star');
     }
     el.cardMsg.textContent = msg;
     updateHUD();
@@ -391,6 +419,10 @@
     $('#endTitle').textContent = G.maxFloor >= 20 ? 'Nuostabu! 🌟' : G.maxFloor >= 10 ? 'Šauniai! 👏' : 'Žaidimas baigtas';
     $('#stFloor').textContent = G.maxFloor;
     $('#stCorrect').textContent = `${G.correct}/${G.answered}`;
+    const total = store.get('costumes', []).length;
+    $('#endCostumes').innerHTML = G.costumesWon.length
+      ? `Kostiumai: ${G.costumesWon.map((i) => `<span title="${esc(COSTUMES[i].name)}">${COSTUMES[i].emoji}</span>`).join(' ')}<small>Iš viso surinkta: ${total} iš ${COSTUMES.length}</small>`
+      : `Kas ${COSTUME_EVERY} teisingų žodžių – naujas kostiumas! 🦸<small>Iš viso surinkta: ${total} iš ${COSTUMES.length}</small>`;
     $('#stAcc').textContent = (G.answered ? Math.round((G.correct / G.answered) * 100) : 0) + '%';
     const list = $('#mistakesList');
     if (G.mistakes.length === 0) {
@@ -449,7 +481,7 @@
   function update(dt) {
     if (G.state === 'paused') return;
 
-    if (G.state === 'ask') {
+    if (G.state === 'ask' && !G.noTimer) {
       G.timeLeft -= dt;
       const sec = Math.ceil(G.timeLeft);
       if (G.timeLeft <= 3 && sec > 0 && sec !== G.lastTick) { G.lastTick = sec; Sound.tick(); }
@@ -655,16 +687,18 @@
     ctx.restore();
   }
 
-  function drawHedgehog(x, y, s, face, mood, squash, time) {
+  function drawHedgehog(x, y, s, face, mood, squash, time, costume = G.costume) {
+    const c = costume >= 0 ? COSTUMES[costume] : null;
     const breathe = G.anim ? 0 : Math.sin(time * 3) * 0.025;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(face * s * (1 + 0.16 * squash), s * (1 - 0.2 * squash + breathe));
+    if (c) drawCostume(c.id, 'back', time);
     // kojos
     ellipse(-12, -3, 7, 4, '#4a2e1a');
     ellipse(11, -3, 7, 4, '#4a2e1a');
     // spygliai
-    ctx.fillStyle = '#5b3a24';
+    ctx.fillStyle = (c && c.spikes) || '#5b3a24';
     ctx.beginPath();
     const cx = -4, cy = -20, n = 14;
     const a0 = Math.PI * 0.9, a1 = Math.PI * 1.88;
@@ -679,6 +713,7 @@
     ctx.fill();
     // kūnas
     ellipse(-2, -19, 24, 17, '#a86b3c');
+    if (c) drawCostume(c.id, 'mid', time);
     // veidas
     ellipse(13, -19, 13, 13, '#f3d1a6');
     ellipse(22, -15, 12, 8, '#f3d1a6');
@@ -712,7 +747,173 @@
       ctx.moveTo(21, -10); ctx.quadraticCurveTo(25, -6, 29, -10);
     }
     ctx.stroke();
+    if (c) drawCostume(c.id, 'front', time, mood);
     ctx.restore();
+  }
+
+  // ---------- Kostiumai ----------
+  // Koordinatės – ežiuko vietinės: kojos ties y=0, snukis į dešinę (x>0), kūno centras (-2,-19).
+  function poly(points, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    ctx.closePath();
+    ctx.fill();
+  }
+  function cape(color, time, scallop) {
+    const fl = Math.sin(time * 8) * 4;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    // apsiaustas nuo kaklo per nugarą (dengia dalį spyglių)
+    ctx.moveTo(8, -31);
+    ctx.quadraticCurveTo(-20, -40 + fl, -42, -30 + fl);
+    ctx.quadraticCurveTo(-50, -16 + fl, -48, -2 + fl * 0.5);
+    if (scallop) {
+      ctx.quadraticCurveTo(-43, -8, -38, -1);
+      ctx.quadraticCurveTo(-33, -7, -28, -1);
+    } else {
+      ctx.lineTo(-28, -1);
+    }
+    ctx.quadraticCurveTo(-14, -14, 6, -18);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function maskEye(mood, w = 3.6, h = 3.6) {
+    ellipse(17, -24.5, w, h, '#fff');
+    const big = mood === 'scared' ? 1.25 : 1;
+    ellipse(17.8, -24.5, 2 * big, 2.2 * big, '#111');
+  }
+  function textMark(t, x, y, size, color) {
+    ctx.save();
+    ctx.scale(G.face < 0 ? -1 : 1, 1); // raidė neapsiverčia, kai ežiukas žiūri į kairę
+    ctx.fillStyle = color;
+    ctx.font = `900 ${size}px Nunito, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(t, G.face < 0 ? -x : x, y + 0.5);
+    ctx.restore();
+  }
+
+  function drawCostume(id, layer, time, mood) {
+    const tw = 0.5 + 0.5 * Math.sin(time * 6);
+    switch (id) {
+      case 'hero':
+        if (layer === 'mid') cape('#e11d48', time);
+        if (layer === 'front') {
+          ctx.fillStyle = '#1d4ed8';
+          roundRect(7, -29.5, 22, 10, 5); ctx.fill();
+          poly([[8, -27], [-1, -31], [1, -24]], '#1d4ed8');
+          maskEye(mood);
+          ellipse(-1, -11, 7, 7, '#facc15');
+          textMark('E', -1, -11, 10, '#e11d48');
+        }
+        break;
+      case 'fighter':
+        if (layer === 'back') {
+          ctx.globalAlpha = 0.25 + 0.15 * tw;
+          ellipse(-2, -24, 46, 44, '#ffe066');
+          ctx.globalAlpha = 0.3 + 0.2 * tw;
+          ellipse(-2, -22, 36, 33, '#fff3b0');
+          ctx.globalAlpha = 1;
+        }
+        if (layer === 'mid') {
+          ctx.save();
+          ctx.beginPath(); ctx.ellipse(-2, -19, 24, 17, 0, 0, Math.PI * 2); ctx.clip();
+          ctx.fillStyle = '#f97316'; ctx.fillRect(-30, -17, 60, 20);
+          ctx.fillStyle = '#1e3a8a'; ctx.fillRect(-30, -12, 60, 4);
+          ctx.restore();
+        }
+        if (layer === 'front') {
+          ctx.strokeStyle = '#2b1a10'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(12, -29); ctx.lineTo(21, -28); ctx.stroke(); // ryžtingas antakis
+        }
+        break;
+      case 'ice':
+        if (layer === 'mid') {
+          cape('#93c5fd', time);
+          ctx.globalAlpha = 0.9;
+          ctx.fillStyle = '#fff';
+          for (const [sx, sy] of [[-30, -14], [-20, -22], [-38, -6]]) star(sx, sy, 2.6, 1.1);
+          ctx.globalAlpha = 1;
+        }
+        if (layer === 'front') {
+          poly([[1, -33], [3, -41], [6.5, -35.5], [10, -44], [13.5, -35.5], [17, -41], [19, -33]], '#e5e7eb');
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.stroke();
+          ellipse(10, -37, 2, 2, '#38bdf8');
+          ctx.fillStyle = '#fff';
+          for (let i = 0; i < 3; i++) {
+            const a = time * 1.5 + i * 2.1;
+            ctx.globalAlpha = 0.5 + 0.5 * Math.sin(time * 4 + i);
+            star(4 + Math.cos(a) * 30, -22 + Math.sin(a) * 26, 3, 1.2);
+          }
+          ctx.globalAlpha = 1;
+        }
+        break;
+      case 'pirate':
+        if (layer === 'front') {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.moveTo(-1, -29); ctx.quadraticCurveTo(12, -45, 27, -28);
+          ctx.lineTo(24, -26); ctx.quadraticCurveTo(12, -35, 2, -26); ctx.closePath(); ctx.fill();
+          poly([[0, -29], [-9, -33], [-7, -25]], '#dc2626');
+          ellipse(9, -35, 1.3, 1.3, '#fff'); ellipse(15, -36, 1.3, 1.3, '#fff'); ellipse(20, -33, 1.3, 1.3, '#fff');
+          ctx.strokeStyle = '#111'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(4, -30); ctx.lineTo(27, -21); ctx.stroke();
+          ellipse(17, -24.5, 4.8, 4.4, '#111');
+          ellipse(6, -26, 1.8, 1.8, '#facc15'); // auskaras
+        }
+        break;
+      case 'wizard':
+        if (layer === 'front') {
+          ellipse(8, -34, 16, 4, '#5b21b6');
+          poly([[-3, -35], [19, -35], [2, -66]], '#7c3aed');
+          ctx.fillStyle = '#facc15';
+          star(8, -46, 3.4, 1.4); star(4, -56, 2.4, 1);
+          ctx.strokeStyle = '#7c4a1e'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(25, -4); ctx.lineTo(40, -17); ctx.stroke();
+          ctx.globalAlpha = 0.6 + 0.4 * tw;
+          ctx.fillStyle = '#fde047'; star(41, -18, 5, 2);
+          ctx.globalAlpha = 1;
+        }
+        break;
+      case 'ninja':
+        if (layer === 'front') {
+          const fl = Math.sin(time * 9) * 3;
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.moveTo(4, -27); ctx.lineTo(-16, -35 + fl); ctx.lineTo(-13, -30 + fl); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(4, -25); ctx.lineTo(-15, -23 + fl); ctx.lineTo(-11, -20 + fl); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#111827';
+          roundRect(4, -31, 26, 11, 5); ctx.fill();
+          ctx.fillStyle = '#dc2626'; ctx.fillRect(4, -31, 24, 2.5);
+          maskEye(mood, 3.8, 2.6);
+        }
+        break;
+      case 'astro':
+        if (layer === 'back') {
+          ctx.fillStyle = '#cbd5e1'; roundRect(-34, -32, 12, 22, 4); ctx.fill();
+          ellipse(-28, -26, 2, 2, '#ef4444');
+        }
+        if (layer === 'front') {
+          ctx.fillStyle = 'rgba(186,230,253,.25)';
+          ctx.beginPath(); ctx.arc(13, -21, 23, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(13, -21, 17, -1.3, -0.5); ctx.stroke();
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(13, -44); ctx.lineTo(13, -51); ctx.stroke();
+          ellipse(13, -52, 2.4, 2.4, tw > 0.5 ? '#ef4444' : '#fca5a5');
+        }
+        break;
+      case 'bat':
+        if (layer === 'mid') cape('#1f1b2e', time, true);
+        if (layer === 'front') {
+          poly([[4, -21], [4, -32], [6.5, -41], [10, -33], [15, -33], [18.5, -41], [21, -32], [29, -27], [30, -21]], '#1f1b2e');
+          maskEye(mood, 3.4, 2.3);
+          ellipse(-1, -11, 7.5, 4.8, '#facc15');
+          poly([[-6, -11], [-3, -13], [-1, -11.5], [1, -13], [4, -11], [-1, -9]], '#1f1b2e');
+        }
+        break;
+    }
   }
 
   function draw(time) {
@@ -806,6 +1007,7 @@
 
   // ---------- Demo pradžios ekranui ----------
   function setupDemo() {
+    G.costume = -1; G.demoN = 0;
     G.floor = 0; G.px = 0.5; G.pf = 0; G.camF = 0; G.mood = 'happy'; G.face = 1; G.anim = null;
     G.plats = [{ x: 0.5, letter: null }];
     G.options = LETTERS.map((l, i) => ({ x: LX[i], letter: l, floor: 1, alpha: 1, state: 'in' }));
@@ -818,7 +1020,7 @@
       demoT = 0;
       G.anim = {
         type: 'jump', t: 0, dur: 0.55, h: 0.9, x0: G.px, f0: 0, x1: G.px, f1: 0,
-        done: () => { G.face = -G.face; },
+        done: () => { G.face = -G.face; G.demoN = (G.demoN || 0) + 1; G.costume = Math.floor(G.demoN / 2) % (COSTUMES.length + 1) - 1; },
       };
     }
   }
@@ -895,6 +1097,7 @@
     document.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.speed === sp));
     // mygtukuose rodomas laikas lengvame lygyje (kituose lygiuose – šiek tiek mažiau)
     document.querySelectorAll('.seg button').forEach((b) => {
+      if (b.dataset.speed === '0') return;
       b.querySelector('.sp-t').textContent = String(TIME[1][0] * Number(b.dataset.speed)).replace('.', ',') + ' s';
     });
   }

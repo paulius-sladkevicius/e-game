@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -22,7 +22,7 @@
 
   <!-- Viršutinė juosta -->
   <div id="hud" class="hidden">
-    <div id="hearts">❤️❤️❤️</div>
+    <div id="hearts">❤️❤️❤️❤️❤️</div>
     <div id="height"><span class="lbl">aukštas</span> <span id="floorNum">0</span></div>
     <div class="hud-right">
       <span id="bestNum" title="Rekordas">🏆 0</span>
@@ -53,9 +53,10 @@
       <div class="speed">
         <div class="speed-lbl">Laikas vienam žodžiui</div>
         <div class="seg">
-          <button data-speed="1" aria-label="Įprastas laikas">⏱ <span class="sp-t"></span></button>
-          <button data-speed="1.5" aria-label="Lėtas">🐢 <span class="sp-t"></span></button>
-          <button data-speed="2" aria-label="Labai lėtas">🐌 <span class="sp-t"></span></button>
+          <button data-speed="1" aria-label="Įprastas laikas"><span class="sp-i">⏱</span><span class="sp-t"></span></button>
+          <button data-speed="1.5" aria-label="Lėtas"><span class="sp-i">🐢</span><span class="sp-t"></span></button>
+          <button data-speed="2" aria-label="Labai lėtas"><span class="sp-i">🐌</span><span class="sp-t"></span></button>
+          <button data-speed="0" aria-label="Be laiko"><span class="sp-i">♾️</span><span class="sp-t">be laiko</span></button>
         </div>
       </div>
       <div class="row">
@@ -75,7 +76,8 @@
         <li>Bakstelk platformą su <span class="pill e">e</span> arba <span class="pill ee">ė</span> – ežiukas užšoks ant jos. Užtenka paliesti kairę arba dešinę ekrano pusę.</li>
         <li>Teisingai – kyli aukštyn! ⬆️</li>
         <li>Suklydai arba baigėsi laikas – ežiukas <b>nukrenta</b> ir praranda širdelę. 💔</li>
-        <li>10 teisingų iš eilės – širdelė sugrįžta! ❤️</li>
+        <li>Turi 5 širdeles. 10 teisingų iš eilės – širdelė sugrįžta! ❤️</li>
+        <li>Kas 10 teisingų žodžių ežiukas apsirengia naują kostiumą: superherojaus, kovotojo, burtininko… 🦸</li>
         <li>Suklystą žodį pamatysi dar kartą – įsimink jį.</li>
       </ol>
       <button class="big-btn close-btn">Supratau!</button>
@@ -122,6 +124,7 @@
         <div><span id="stCorrect">0</span><small>teisingi</small></div>
         <div><span id="stAcc">0%</span><small>tikslumas</small></div>
       </div>
+      <div id="endCostumes" class="end-costumes"></div>
       <div id="mistakesWrap">
         <h3>📒 Klaidų sąsiuvinis</h3>
         <div id="mistakesList"></div>
@@ -132,7 +135,7 @@
   </div>
 </div>
 
-<script src="words.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="words.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
