@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -62,7 +62,7 @@
       <div class="row">
         <button id="btnRules" class="soft-btn">📖 Taisyklės</button>
         <button id="btnHow" class="soft-btn">❓ Kaip žaisti</button>
-        <button id="btnSound" class="soft-btn icon">🔊</button>
+        <button id="btnSounds" class="soft-btn">🎵 Garsai</button>
       </div>
     </div>
   </div>
@@ -81,6 +81,20 @@
         <li>Suklystą žodį pamatysi dar kartą – įsimink jį.</li>
       </ol>
       <button class="big-btn close-btn">Supratau!</button>
+    </div>
+  </div>
+
+  <!-- Garsai -->
+  <div id="screenSounds" class="screen hidden">
+    <div class="panel">
+      <h2>🎵 Garsai</h2>
+      <div class="speed-lbl">Foninė muzika</div>
+      <div id="musicSeg" class="seg"></div>
+      <div class="speed-lbl gap">Garso efektai</div>
+      <div id="sfxSeg" class="seg"></div>
+      <div class="speed-lbl gap">Šuolio garsas – pasirink kiekvienam herojui</div>
+      <div id="jumpList"></div>
+      <button class="big-btn close-btn">Grįžti</button>
     </div>
   </div>
 
@@ -135,7 +149,7 @@
   </div>
 </div>
 
-<script src="words.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="words.js?v=5"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

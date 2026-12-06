@@ -46,6 +46,15 @@ oranžinis kimono) → ❄️ Ledo princesė (karūnėlė, ledinis apsiaustas) �
 🚀 Astronautas → 🦇 Nakties herojus → ir vėl iš pradžių. Kostiumai – bendri, „įkvėpti“ komiksų, anime ir pasakų
 herojų, bet ne konkrečių prekės ženklu saugomų personažų kopijos. Pabaigos ekrane rodoma, kiek kostiumų surinkta.
 
+## Garsai
+Pradžios ekrane mygtukas **🎵 Garsai** atidaro garsų nustatymus:
+- **Foninė muzika**: išjungta / 🎈 Linksma / 🌙 Rami / 🗺️ Nuotykis (originalios melodijos, sugeneruojamos
+  naršyklėje, tylesnės už efektus). Sustoja per pauzę ir kai programėlė paslepiama.
+- **Garso efektai**: įjungti / išjungti.
+- **Šuolio garsas**: kiekvienam herojui (paprastam ežiukui ir 8 kostiumams) po 3 variantus, pvz.
+  Superherojus – Švyst / Fanfara / Lazeris, Ledo princesė – Varpeliai / Kristalas / Snaigės. Paspaudus garsas
+  išgirstamas ir pasirenkamas. Žaidžiant skamba to kostiumo, kurį ežiukas tuo metu dėvi, garsas.
+
 ## Lygiai ir laikas
 | Lygis | Žodžiai | Laikas pradžioje | Mažiausias laikas |
 |---|---|---|---|

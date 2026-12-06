@@ -66,7 +66,53 @@
       o.start(t);
       o.stop(t + dur + 0.03);
     },
-    jump() { this.tone(320, 0.2, 'square', 0.05, 760); },
+    // triukšmas (švystelėjimai, pūstelėjimai) su filtru, kurio dažnis slenka nuo f0 iki f1
+    noise(dur, vol, ftype = 'bandpass', f0 = 1000, f1 = null, delay = 0, attack = 0) {
+      if (!this.on || !this.ctx) return;
+      const c = this.ctx, t = c.currentTime + delay;
+      if (!this.noiseBuf) {
+        this.noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+        const d = this.noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const src = c.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const f = c.createBiquadFilter();
+      f.type = ftype; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(f0, t);
+      if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      const g = c.createGain();
+      if (attack) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); }
+      else g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f).connect(g).connect(c.destination);
+      src.start(t);
+      src.stop(t + dur + 0.03);
+    },
+    // tonas su vibrato (virpėjimu)
+    vib(f0, f1, dur, type, vol, rate, depth, delay = 0) {
+      if (!this.on || !this.ctx) return;
+      const c = this.ctx, t = c.currentTime + delay;
+      const o = c.createOscillator(), g = c.createGain();
+      const lfo = c.createOscillator(), lg = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      lfo.frequency.value = rate; lg.gain.value = depth;
+      lfo.connect(lg).connect(o.frequency);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(c.destination);
+      o.start(t); lfo.start(t);
+      o.stop(t + dur + 0.03); lfo.stop(t + dur + 0.03);
+    },
+    // šuolio garsas priklauso nuo kostiumo ir pasirinkto varianto
+    jump(costumeId) {
+      const id = costumeId || 'base';
+      const list = JUMP_SOUNDS[id] || JUMP_SOUNDS.base;
+      const pick = store.get('jumpSnd', {})[id] || 0;
+      (list[pick] || list[0]).play(this);
+    },
     good() { this.tone(660, 0.12, 'sine', 0.16); this.tone(990, 0.2, 'sine', 0.16, null, 0.1); },
     bad() { this.tone(330, 0.3, 'sawtooth', 0.07, 110); },
     crack() { this.tone(180, 0.12, 'square', 0.07, 70); this.tone(140, 0.12, 'square', 0.06, 60, 0.08); },
@@ -76,6 +122,150 @@
     heart() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.13, null, i * 0.08)); },
     costume() { [523, 659, 784, 1046, 1319].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.13, null, i * 0.07)); this.tone(1568, 0.4, 'sine', 0.1, null, 0.38); },
     streak() { [784, 988, 1175].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.12, null, i * 0.07)); },
+  };
+
+  // ---------- Šuolio garsai: po 3 kiekvienam herojui ----------
+  const JUMP_SOUNDS = {
+    base: [
+      { name: 'Boing', play: (s) => { s.tone(300, 0.22, 'sine', 0.2, 760); s.tone(600, 0.12, 'sine', 0.05, 1300, 0.02); } },
+      { name: 'Pyp', play: (s) => { s.tone(880, 0.07, 'square', 0.06); s.tone(1320, 0.09, 'square', 0.05, null, 0.06); } },
+      { name: 'Spyruoklė', play: (s) => s.vib(260, 560, 0.35, 'triangle', 0.18, 28, 40) },
+    ],
+    hero: [
+      { name: 'Švyst', play: (s) => { s.noise(0.3, 0.35, 'bandpass', 400, 4000); s.tone(400, 0.25, 'sine', 0.05, 1200); } },
+      { name: 'Fanfara', play: (s) => { s.tone(523, 0.09, 'sawtooth', 0.06); s.tone(784, 0.2, 'sawtooth', 0.06, null, 0.08); } },
+      { name: 'Lazeris', play: (s) => s.tone(1400, 0.25, 'square', 0.05, 300) },
+    ],
+    fighter: [
+      { name: 'Energija', play: (s) => { s.tone(150, 0.35, 'sawtooth', 0.07, 900); s.noise(0.35, 0.15, 'highpass', 2000, 6000); } },
+      { name: 'Kija!', play: (s) => { s.noise(0.08, 0.4, 'bandpass', 1500, 800); s.tone(620, 0.15, 'square', 0.06, 420, 0.03); } },
+      { name: 'Aura', play: (s) => [392, 494, 587, 784].forEach((f, i) => s.tone(f, 0.3, 'sine', 0.07, f * 1.5, i * 0.03)) },
+    ],
+    ice: [
+      { name: 'Varpeliai', play: (s) => [1568, 2093, 2637].forEach((f, i) => s.tone(f, 0.4, 'sine', 0.08, null, i * 0.06)) },
+      { name: 'Kristalas', play: (s) => [0.1, 0.05, 0.025].forEach((v, i) => s.tone(2349, 0.12, 'triangle', v, null, i * 0.12)) },
+      { name: 'Snaigės', play: (s) => [2093, 2637, 3136, 2349, 2794, 3520].forEach((f, i) => s.tone(f, 0.09, 'sine', 0.06, null, i * 0.04)) },
+    ],
+    pirate: [
+      { name: 'Bumbt', play: (s) => { s.tone(140, 0.25, 'sine', 0.35, 55); s.noise(0.06, 0.2, 'lowpass', 800, 200); } },
+      { name: 'Švilpukas', play: (s) => { s.tone(1000, 0.12, 'sine', 0.12, 1600); s.tone(1600, 0.18, 'sine', 0.12, 1200, 0.12); } },
+      { name: 'Banga', play: (s) => s.noise(0.5, 0.3, 'lowpass', 300, 1800, 0, 0.2) },
+    ],
+    wizard: [
+      { name: 'Magija', play: (s) => [784, 988, 1175, 1568, 1976].forEach((f, i) => s.tone(f, 0.18, 'sine', 0.07, null, i * 0.04)) },
+      { name: 'Puf', play: (s) => s.noise(0.25, 0.4, 'lowpass', 2500, 300) },
+      { name: 'Burtai', play: (s) => s.vib(500, 900, 0.4, 'sine', 0.13, 9, 30) },
+    ],
+    ninja: [
+      { name: 'Šmikšt', play: (s) => s.noise(0.12, 0.35, 'highpass', 3000, 8000) },
+      { name: 'Kardas', play: (s) => { s.tone(2800, 0.35, 'square', 0.025); s.tone(4200, 0.3, 'sine', 0.04); } },
+      { name: 'Tyliai', play: (s) => { s.tone(1800, 0.03, 'sine', 0.1); s.tone(1200, 0.04, 'sine', 0.06, null, 0.05); } },
+    ],
+    astro: [
+      { name: 'Raketa', play: (s) => { s.noise(0.45, 0.3, 'lowpass', 200, 2500); s.tone(200, 0.45, 'sawtooth', 0.04, 800); } },
+      { name: 'Bliūp', play: (s) => s.vib(440, 1200, 0.25, 'sine', 0.13, 40, 100) },
+      { name: 'Robotas', play: (s) => [660, 880, 660, 1100].forEach((f, i) => s.tone(f, 0.05, 'square', 0.05, null, i * 0.05)) },
+    ],
+    bat: [
+      { name: 'Čirpt', play: (s) => [3000, 3600, 3000].forEach((f, i) => s.tone(f, 0.04, 'sine', 0.08, f * 0.7, i * 0.05)) },
+      { name: 'Bosas', play: (s) => s.tone(220, 0.3, 'sawtooth', 0.08, 70) },
+      { name: 'Sparnai', play: (s) => { s.noise(0.07, 0.35, 'bandpass', 600, 300); s.noise(0.07, 0.35, 'bandpass', 600, 300, 0.12); } },
+    ],
+  };
+
+  // ---------- Foninė muzika (originalios melodijos, 8-tinės natos) ----------
+  const NOTE = (n) => {
+    if (!n) return null;
+    const m = n.match(/^([A-G])(#|b)?(\d)$/);
+    const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+    return 440 * Math.pow(2, (base + (Number(m[3]) + 1) * 12 - 69) / 12);
+  };
+  const _ = null;
+  const TUNES = [
+    {
+      name: 'Linksma', emoji: '🎈', bpm: 132, lead: 'square', bassType: 'triangle', drums: false,
+      lead_: ['C5', 'E5', 'G5', 'E5', 'F5', 'A5', 'G5', _, 'E5', 'G5', 'C6', 'G5', 'A5', 'F5', 'G5', _,
+        'C5', 'E5', 'G5', 'E5', 'F5', 'A5', 'G5', 'E5', 'D5', 'F5', 'E5', 'D5', 'C5', _, 'G4', _],
+      bass: ['C3', _, _, _, 'G2', _, _, _, 'F2', _, _, _, 'C3', _, _, _, 'C3', _, _, _, 'G2', _, _, _, 'G2', _, _, _, 'C3', _, 'G2', _],
+    },
+    {
+      name: 'Rami', emoji: '🌙', bpm: 92, lead: 'sine', bassType: 'sine', drums: false,
+      lead_: ['A4', _, 'C5', _, 'E5', _, 'D5', 'C5', 'B4', _, 'G4', _, 'A4', _, _, _,
+        'F4', _, 'A4', _, 'C5', _, 'B4', 'A4', 'G4', _, 'E4', _, 'A4', _, _, _],
+      bass: ['A2', _, _, _, 'E3', _, _, _, 'G2', _, _, _, 'D3', _, _, _, 'F2', _, _, _, 'C3', _, _, _, 'E2', _, _, _, 'A2', _, _, _],
+    },
+    {
+      name: 'Nuotykis', emoji: '🗺️', bpm: 120, lead: 'triangle', bassType: 'sawtooth', drums: true,
+      lead_: ['D5', 'D5', 'F5', 'D5', 'A5', _, 'G5', 'F5', 'E5', 'E5', 'G5', 'E5', 'C6', _, 'A5', 'G5',
+        'F5', 'A5', 'D6', 'A5', 'F5', 'D5', 'E5', 'F5', 'G5', 'F5', 'E5', 'C5', 'D5', _, _, _],
+      bass: ['D2', _, 'D3', _, 'D2', _, 'D3', _, 'C2', _, 'C3', _, 'C2', _, 'C3', _,
+        'Bb1', _, 'Bb2', _, 'Bb1', _, 'Bb2', _, 'A1', _, 'A2', _, 'A1', _, 'C#3', _],
+    },
+  ];
+
+  const Music = {
+    tune: store.get('music', 0), // -1 – išjungta
+    timer: null, out: null, nextTime: 0, step: 0,
+    start() {
+      const c = Sound.ctx;
+      if (this.tune < 0 || !c || this.timer || document.hidden) return;
+      this.out = c.createGain();
+      this.out.gain.value = 0.0001;
+      this.out.gain.exponentialRampToValueAtTime(1, c.currentTime + 0.6);
+      this.out.connect(c.destination);
+      this.nextTime = c.currentTime + 0.1;
+      this.step = 0;
+      this.timer = setInterval(() => this.schedule(), 30);
+    },
+    stop() {
+      if (!this.timer) return;
+      clearInterval(this.timer);
+      this.timer = null;
+      const out = this.out, c = Sound.ctx;
+      out.gain.cancelScheduledValues(c.currentTime);
+      out.gain.setTargetAtTime(0.0001, c.currentTime, 0.08);
+      setTimeout(() => out.disconnect(), 600);
+    },
+    set(i) { this.stop(); this.tune = i; store.set('music', i); this.start(); },
+    note(freq, t, dur, type, vol) {
+      const c = Sound.ctx, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(this.out);
+      o.start(t); o.stop(t + dur + 0.02);
+    },
+    hat(t, vol) {
+      const c = Sound.ctx;
+      if (!Sound.noiseBuf) { const was = Sound.on; Sound.on = true; Sound.noise(0.01, 0.0001); Sound.on = was; }
+      if (!Sound.noiseBuf) return;
+      const src = c.createBufferSource(); src.buffer = Sound.noiseBuf;
+      const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+      src.connect(f).connect(g).connect(this.out);
+      src.start(t, Math.random() * 0.5); src.stop(t + 0.05);
+    },
+    schedule() {
+      const c = Sound.ctx, T = TUNES[this.tune];
+      if (!T) return;
+      const stepDur = 60 / T.bpm / 2;
+      const leadVol = T.lead === 'square' ? 0.025 : T.lead === 'sawtooth' ? 0.025 : 0.05;
+      while (this.nextTime < c.currentTime + 0.2) {
+        const i = this.step, t = this.nextTime;
+        const m = NOTE(T.lead_[i]);
+        if (m) this.note(m, t, stepDur * 1.6, T.lead, leadVol);
+        const b = NOTE(T.bass[i]);
+        if (b) this.note(b, t, stepDur * (T.bassType === 'sawtooth' ? 1.2 : 3.5), T.bassType, T.bassType === 'sawtooth' ? 0.03 : 0.07);
+        if (T.drums) {
+          if (i % 4 === 0) this.note(110, t, 0.12, 'sine', 0.12); // būgnas
+          if (i % 2 === 1) this.hat(t, 0.025);
+        }
+        this.nextTime += stepDur;
+        this.step = (i + 1) % T.lead_.length;
+      }
+    },
   };
 
   // ---------- Žodynas ----------
@@ -123,12 +313,12 @@
     card: $('#card'), timer: $('#timer'), sentence: $('#sentence'), cardMsg: $('#cardMsg'), timerFill: $('#timerFill'),
     banner: $('#banner'),
     sStart: $('#screenStart'), sHow: $('#screenHow'), sRules: $('#screenRules'),
-    sFeedback: $('#screenFeedback'), sPause: $('#screenPause'), sEnd: $('#screenEnd'),
+    sSounds: $('#screenSounds'), sFeedback: $('#screenFeedback'), sPause: $('#screenPause'), sEnd: $('#screenEnd'),
   };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function show(screen) {
-    for (const s of [el.sStart, el.sHow, el.sRules, el.sFeedback, el.sPause, el.sEnd]) s.classList.add('hidden');
+    for (const s of [el.sStart, el.sHow, el.sRules, el.sSounds, el.sFeedback, el.sPause, el.sEnd]) s.classList.add('hidden');
     if (screen) screen.classList.remove('hidden');
   }
   function setPlayUI(on) {
@@ -268,7 +458,7 @@
     if (G.hintLeft > 0) { G.hintLeft--; store.set('hintLeft', G.hintLeft); }
     renderSentence(q, LETTERS[idx], ok ? 'good' : 'bad');
     G.face = LX[idx] >= G.px ? 1 : -1;
-    Sound.jump();
+    Sound.jump(G.costume >= 0 ? COSTUMES[G.costume].id : 'base');
     const target = G.options[idx];
     G.anim = {
       type: 'jump', t: 0, dur: 0.5, h: 0.55,
@@ -441,12 +631,14 @@
     if (G.state === 'menu' || G.state === 'over' || G.state === 'paused' || G.state === 'feedback') return;
     G.pausedFrom = G.state;
     G.state = 'paused';
+    Music.stop();
     show(el.sPause);
   }
   function resume() {
     if (G.state !== 'paused') return;
     G.state = G.pausedFrom;
     show(null);
+    Music.start();
   }
   function toMenu() {
     G.state = 'menu';
@@ -1065,7 +1257,11 @@
       resume();
     }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { pause(); Music.stop(); } else if (G.state !== 'paused') Music.start();
+  });
+  // naršyklės leidžia garsą tik po pirmo palietimo
+  document.addEventListener('pointerdown', () => { Sound.init(); if (G.state !== 'paused') Music.start(); }, { capture: true });
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('dblclick', (e) => e.preventDefault());
 
@@ -1080,10 +1276,37 @@
   $('#btnQuit').addEventListener('click', toMenu);
   $('#btnAgain').addEventListener('click', () => startGame(G.level));
   $('#btnHome').addEventListener('click', toMenu);
-  const btnSound = $('#btnSound');
-  const paintSound = () => { btnSound.textContent = Sound.on ? '🔊' : '🔇'; };
-  btnSound.addEventListener('click', () => {
-    Sound.on = !Sound.on; store.set('sound', Sound.on); paintSound(); Sound.init(); Sound.good();
+  // ---------- Garsų ekranas ----------
+  const SOUND_ROWS = [{ id: 'base', emoji: '🦔', name: 'Ežiukas' }].concat(COSTUMES);
+  function renderSoundScreen() {
+    const picks = store.get('jumpSnd', {});
+    $('#sfxSeg').innerHTML = [[true, '🔊 Įjungti'], [false, '🔇 Išjungti']].map(([v, t]) =>
+      `<button data-sfx="${v}" class="${Sound.on === v ? 'on' : ''}">${t}</button>`).join('');
+    $('#musicSeg').innerHTML = [[-1, '🔇', 'išjungta']].concat(TUNES.map((t, i) => [i, t.emoji, t.name.toLowerCase()]))
+      .map(([v, e, t]) => `<button data-music="${v}" class="${Music.tune === v ? 'on' : ''}"><span class="sp-i">${e}</span><span class="sp-t">${t}</span></button>`).join('');
+    $('#jumpList').innerHTML = SOUND_ROWS.map((r) => `
+      <div class="snd-row"><div class="snd-name">${r.emoji} ${esc(r.name)}</div><div class="snd-chips">
+        ${JUMP_SOUNDS[r.id].map((v, k) => `<button data-hero="${r.id}" data-k="${k}" class="chip ${(picks[r.id] || 0) === k ? 'on' : ''}">▶ ${esc(v.name)}</button>`).join('')}
+      </div></div>`).join('');
+  }
+  $('#btnSounds').addEventListener('click', () => { renderSoundScreen(); show(el.sSounds); });
+  el.sSounds.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    Sound.init();
+    if (b.dataset.sfx) {
+      Sound.on = b.dataset.sfx === 'true'; store.set('sound', Sound.on); Sound.good();
+    } else if (b.dataset.music) {
+      Music.set(Number(b.dataset.music));
+    } else if (b.dataset.hero) {
+      const picks = store.get('jumpSnd', {});
+      picks[b.dataset.hero] = Number(b.dataset.k);
+      store.set('jumpSnd', picks);
+      const was = Sound.on; Sound.on = true; // išklausyti galima net išjungus efektus
+      Sound.jump(b.dataset.hero);
+      Sound.on = was;
+    } else return;
+    renderSoundScreen();
   });
 
   document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
@@ -1107,7 +1330,6 @@
     `<div class="rule"><b>${esc(TIP_TITLES[k])}</b><span>${esc(TIPS[k])}</span></div>`).join('');
 
   // ---------- Paleidimas ----------
-  paintSound();
   refreshBests();
   layout();
   setupDemo();
